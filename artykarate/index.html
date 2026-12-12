@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101310">
+  <meta name="description" content="Move through ten works of art, one detail at a time.">
+  <title>Through</title>
+  <link rel="icon" href="eye.svg" type="image/svg+xml">
+  <link rel="preload" href="art/eye.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="type/garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="gallery.css">
+  <script src="collection.js" defer></script>
+  <script src="lens.js" defer></script>
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <main id="gallery" class="clean" aria-label="Through, an interactive art collection">
+    <button id="scene" aria-label="Travel to the next artwork" aria-describedby="instructions">
+      <span id="images"><img src="art/eye.webp" id="first" alt="Two figures face each other beneath a tree." fetchpriority="high" draggable="false"></span>
+      <canvas id="lens" hidden aria-hidden="true"></canvas>
+      <span id="light" aria-hidden="true"></span>
+      <span id="focus" aria-hidden="true"></span>
+      <span id="cursor" aria-hidden="true"><i></i></span>
+    </button>
+    <span class="reader" id="instructions">Click or tap to move through a detail. Use the left and right arrow keys to travel in either direction. Press H to show or hide the controls, I for the full work or G for the collection.</span>
+    <div class="reader" role="status" id="status"></div>
+    <button class="eye icon" type="button" id="quiet" aria-label="Show controls" aria-pressed="true" title="Show controls (H)">
+      <svg viewBox="0 0 58 44" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+        <g class="rays" stroke-width="1.65">
+          <path d="M29 2v6m-10-4 1.7 5.1M10 8l3.2 4.3M3.7 14l3 2.2M39 4l-1.7 5.1M48 8l-3.2 4.3m9.5 1.7-3 2.2"/>
+          <path d="M29 42v-6M19 40l1.7-5.1M10 36l3.2-4.3M39 40l-1.7-5.1M48 36l-3.2-4.3"/>
+        </g>
+        <g class="lid">
+          <path d="M3 22Q29 -1.7 55 22Q29 45.7 3 22Z" stroke-width="2"/>
+          <circle cx="29" cy="22" r="10.7" stroke-width="1.75"/>
+          <circle id="pupil" cx="29" cy="22" r="6.4" fill="currentColor" stroke="none"/>
+        </g>
+        <path class="closed" d="M3 22Q29 43 55 22M29 33v6m-13-8-2.5 5M42 31l2.5 5" stroke-width="2"/>
+      </svg>
+    </button>
+    <div class="utilities hud" inert>
+      <button type="button" class="icon" aria-label="Play sound" title="Play sound (S)" aria-pressed="false" id="sound">
+        <svg viewBox="0 0 28 28" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-width="1.7">
+          <path d="M2 12v4"/><path d="M6 9v10"/><path d="M10 5v18"/><path d="M14 10v8"/><path d="M18 7v14"/><path d="M22 10v8"/><path d="M26 12v4"/>
+        </svg>
+      </button>
+      <button type="button" class="icon" aria-label="Enter fullscreen" title="Enter fullscreen (F)" id="screen">
+        <svg viewBox="0 0 26 26" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" stroke-linejoin="round">
+          <path class="expand" d="M3 10V3h7m6 0h7v7m0 6v7h-7m-6 0H3v-7"/>
+          <path class="contract" d="M3 9h6V3m8 0v6h6m0 8h-6v6m-8 0v-6H3"/>
+        </svg>
+      </button>
+    </div>
+    <footer class="hud" inert>
+      <button type="button" id="caption" aria-haspopup="dialog" aria-label="See the full work and credits" title="Full work and credits (I)">
+        <span id="name">Eye in Eye</span>
+        <span id="byline"><span id="artist">Edvard Munch</span><span id="year">1899–1900</span></span>
+      </button>
+      <button type="button" id="index" aria-haspopup="dialog" aria-label="Browse the collection" title="Collection (G)">
+        <span class="count" aria-hidden="true"><span id="position">01</span><span class="rule"></span><span id="total">10</span></span>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M1 1h5v5H1zm8.5 0h5v5h-5zM18 1h5v5h-5zM1 9.5h5v5H1zm8.5 0h5v5h-5zm8.5 0h5v5h-5zM1 18h5v5H1zm8.5 0h5v5h-5zm8.5 0h5v5h-5z"/>
+        </svg>
+      </button>
+    </footer>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <header>
+      <h1 id="panelTitle">Collection</h1>
+      <button type="button" class="icon" aria-label="Close" title="Close (Esc)" id="close" autofocus>
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 18M3 21 21 3"/></svg>
+      </button>
+    </header>
+    <div id="collection"></div>
+    <figure id="detail" hidden>
+      <img id="full" alt="">
+      <figcaption>
+        <h2></h2>
+        <p></p>
+        <div id="credit"></div>
+      </figcaption>
+    </figure>
+  </dialog>
+</body>
+</html>
