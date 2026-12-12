@@ -36,7 +36,7 @@ function projection(a,b,t) {
   // The glass in Bosch is a physical circle in the painting. Track its
   // painted rim as the camera advances, including on a tall screen.
   const radius = kind===7
-    ? a.w*scale*zoom*ease(.12,.36,t)
+    ? (a.print?.w||a.w)*scale*zoom*ease(.12,.36,t)
     : diag*scale*zoom*ease(.18,.43,t)*(1+2.8*ease(.41,.74,t));
   const turn = kind===1 ? ease(.095,.75,t) : 0;
   return {
@@ -58,6 +58,8 @@ const fragment = `
   varying vec2 uv;
   uniform sampler2D nearArt;
   uniform sampler2D farArt;
+  uniform sampler2D nearMat, farMat;
+  uniform vec4 nearBox, farBox;
   uniform vec2 size, center;
   uniform vec4 front, back;
   uniform vec2 rotation;
@@ -79,13 +81,19 @@ const fragment = `
     return mix(mix(rand(ip),rand(ip+vec2(1,0)),f.x),
                mix(rand(ip+vec2(0,1)),rand(ip+1.),f.x),f.y);
   }
-  vec3 sampleArt(sampler2D art,vec2 origin,vec2 offset,float exposure){
-    if (exposure<.001) return texture2D(art,origin+offset).rgb;
+  vec3 surface(sampler2D art,sampler2D ground,vec4 box,vec2 p){
+    vec2 location=(p-box.xy)/box.zw;
+    if((box.z<1. || box.w<1.) && (min(location.x,location.y)<0. || max(location.x,location.y)>1.))
+      return texture2D(ground,p).rgb;
+    return texture2D(art,location).rgb;
+  }
+  vec3 sampleArt(sampler2D art,sampler2D ground,vec4 box,vec2 origin,vec2 offset,float exposure){
+    if (exposure<.001) return surface(art,ground,box,origin+offset);
     vec3 color=vec3(0.);
     float jitter=rand(gl_FragCoord.xy)-.5;
     for(int i=0;i<7;i++){
       float stepTime=(float(i)-3.+jitter)/6.;
-      color+=texture2D(art,origin+offset*(1.+exposure*stepTime)).rgb;
+      color+=surface(art,ground,box,origin+offset*(1.+exposure*stepTime));
     }
     return color/7.;
   }
@@ -151,13 +159,13 @@ const fragment = `
     vec3 a=vec3(0.), b=vec3(0.);
     if(factor<1.){
       vec2 offset=rotate(ray,-rotation.x-twist)*front.zw;
-      a=sampleArt(nearArt,front.xy,offset,motion*.125);
+      a=sampleArt(nearArt,nearMat,nearBox,front.xy,offset,motion*.125);
       a*=1.-motion*(.15+.21*factor);
     }
     if(factor>0.){
       vec2 origin=mode==7 ? mix(center,size*.5,smoothstep(.32,.52,time)) : size*.5;
       vec2 offset=rotate(p-origin,-rotation.y-twist*.42)*back.zw*refraction;
-      b=sampleArt(farArt,back.xy,offset,motion*.057);
+      b=sampleArt(farArt,farMat,farBox,back.xy,offset,motion*.057);
     }
     vec3 color=mix(a,b,factor);
     color+=glow*motion*vec3(1.,.91,.72);
@@ -187,11 +195,14 @@ function createProjector(canvas) {
     gl.enableVertexAttribArray(attrib);
     gl.vertexAttribPointer(attrib,2,gl.FLOAT,false,0,0);
     const loc={};
-    for(const name of ['nearArt','farArt','size','center','front','back','rotation','radius','motion','mode','time']){
+    for(const name of ['nearArt','farArt','nearMat','farMat','nearBox','farBox','size','center','front','back','rotation','radius','motion','mode','time']){
       loc[name]=gl.getUniformLocation(program,name);
     }
     gl.uniform1i(loc.nearArt,0);
     gl.uniform1i(loc.farArt,1);
+    gl.uniform1i(loc.nearMat,2);
+    gl.uniform1i(loc.farMat,3);
+    const full=[0,0,1,1];
     const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const textures=new Map();
     function upload(image){
@@ -208,10 +219,11 @@ function createProjector(canvas) {
     return {
       prepare(first,second) {
         if(gl.isContextLost()) throw new Error('Context lost');
+        const layers=[first,second,first.mat||first,second.mat||second];
         for(const [image,tex] of textures){
-          if(image!==first&&image!==second){gl.deleteTexture(tex);textures.delete(image)}
+          if(!layers.includes(image)){gl.deleteTexture(tex);textures.delete(image)}
         }
-        [first,second].forEach((img,i)=>{
+        layers.forEach((img,i)=>{
           gl.activeTexture(gl.TEXTURE0+i);
           gl.bindTexture(gl.TEXTURE_2D,upload(img));
         });
@@ -224,6 +236,8 @@ function createProjector(canvas) {
           canvas.width=w; canvas.height=h;
           gl.viewport(0,0,w,h);
         }
+        gl.uniform4fv(loc.nearBox,a.box||full);
+        gl.uniform4fv(loc.farBox,b.box||full);
         gl.uniform2f(loc.size,a.width,a.height);
         gl.uniform2f(loc.center,k.px,k.py);
         gl.uniform4f(loc.front,...a.work.point,1/(a.w*k.zoom),1/(a.h*k.zoom));
@@ -245,7 +259,7 @@ function createProjector(canvas) {
 
 // The composited image layers also work offline and in browsers without WebGL.
 function drawLayers(a,b,k) {
-  const current=a.image, next=b.image;
+  const current=a.image.plane, next=b.image.plane;
   current.style.zIndex=0;
   next.style.zIndex=1;
   current.style.transform='translate('+(k.px-a.left)+'px,'+(k.py-a.top)+'px) rotate('+k.aRot+'rad) scale('+k.zoom+') translate('+(-a.w*a.work.point[0])+'px,'+(-a.h*a.work.point[1])+'px)';

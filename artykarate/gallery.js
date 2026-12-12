@@ -5,51 +5,16 @@ const panel=$('panel'), catalog=$('collection'), detail=$('detail');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const cache=new Map(), loop=i=>(i+works.length)%works.length;
 const number=n=>String(n).padStart(2,'0');
-let current=0, busy=false, project, quiet=main.classList.contains('clean'), resting, down, pending=null;
+let current=0, busy=false, project, quiet=main.classList.contains('clean'), down, pending=null;
 let liveImage=$('first');
 let vw=main.clientWidth, vh=main.clientHeight;
 
-// Keep the whole sheet, including its painted arch, on a warm paper mat.
-// Both the idle view and the moving camera use the same surface.
-function mountPortrait(photo) {
-  const paper=document.createElement('canvas');
-  const w=photo.naturalWidth, h=photo.naturalHeight;
-  paper.width=2*Math.round(h*1.85)+w%2;
-  paper.height=2*Math.round(w*1.2)+h%2;
-  paper.setAttribute('role','img');
-  paper.setAttribute('aria-label',photo.alt);
-  const c=paper.getContext('2d',{alpha:false});
-  const mat=document.createElement('canvas');
-  mat.width=mat.height=192;
-  const m=mat.getContext('2d');
-  const grain=m.createImageData(192,192);
-  for(let i=0;i<grain.data.length;i+=4){
-    const n=9*(Math.random()+Math.random()-1);
-    grain.data.set([221+n,205+n,183+n,255],i);
-  }
-  m.putImageData(grain,0,0);
-  c.fillStyle=c.createPattern(mat,'repeat');
-  c.fillRect(0,0,paper.width,paper.height);
-  c.shadowColor='rgba(60,32,15,.22)';
-  c.shadowBlur=32; c.shadowOffsetY=8;
-  c.drawImage(photo,(paper.width-w)/2,(paper.height-h)/2);
-  paper.sheet={w,h};
-  return paper;
-}
-function frame(index,image) {
+liveImage.plane=liveImage.parentElement;
+function frame(index,image,inset=mountsOn) {
   const item=works[index];
+  if(inset || item.mount) return printFrame(item,image,inset);
   const useWidePoint=item.widePoint && vw>=vh;
   const work=useWidePoint?{...item,point:item.widePoint}:item;
-  if(work.mount){
-    const sheet=image.sheet;
-    const scale=Math.max(vw/image.width,vh/image.height,Math.min(vw/sheet.w,vh/sheet.h));
-    const w=image.width*scale,h=image.height*scale;
-    const onPaper=([u,v])=>[.5+(u-.5)*sheet.w/image.width,.5+(v-.5)*sheet.h/image.height];
-    const point=onPaper(work.point);
-    const at=([u,v])=>[vw/2+(u-.5)*w,vh/2+(v-.5)*h];
-    return {work:{...work,point},image,width:vw,height:vh,w,h,left:(vw-w)/2,top:(vh-h)/2,
-      focus:at(point),entry:at(onPaper(work.enter))};
-  }
   const weight=ease(.71,1.39,vw/vh);
   const [x,y,z]=work.wide.map((v,i)=>mix(work.tall[i],v,weight));
   const ratio=image.naturalWidth/image.naturalHeight;
@@ -63,26 +28,87 @@ function frame(index,image) {
   return {work,image,width:vw,height:vh,w,h,left,top,focus:at(work.point),entry:at(work.enter)};
 }
 function layout(f) {
-  Object.assign(f.image.style,{left:f.left+'px',top:f.top+'px',width:f.w+'px',height:f.h+'px'});
+  const {image,print}=f;
+  const plane=image.plane;
+  const key=[f.width,f.height,print?.w,print?.h].join('/');
+  if(plane.layoutKey!==key){
+    Object.assign(plane.style,{left:f.left+'px',top:f.top+'px',width:f.w+'px',height:f.h+'px'});
+    image.mat?.remove();
+    image.mat=null;
+    image.removeAttribute('style');
+    if(print){
+      image.mat=paintGround(f);
+      plane.prepend(image.mat);
+      Object.assign(image.style,{left:print.x+'px',top:print.y+'px',width:print.w+'px',height:print.h+'px'});
+    }
+    plane.layoutKey=key;
+  }
+  return f;
 }
-function position(){
-  vw=main.clientWidth; vh=main.clientHeight;
-  if (!liveImage.naturalWidth&&!liveImage.sheet) return;
-  const f=frame(current,liveImage);
-  layout(f);
+function controlsFor(f) {
+  main.style.setProperty('--margin',(f.print?.x||0)+'px');
+  main.classList.toggle('mounted',Boolean(f.print));
+  main.classList.toggle('side-labels',Boolean(f.side));
+  main.classList.toggle('rail',mountsOn&&!f.side);
   $('focus').style.left=f.focus[0]+'px';
   $('focus').style.top=f.focus[1]+'px';
 }
-window.addEventListener('resize',position);
+function position(){
+  vw=main.clientWidth; vh=main.clientHeight;
+  if (!liveImage.naturalWidth) return;
+  controlsFor(layout(frame(current,liveImage)));
+}
+let zoomMotion;
+async function toggleMounts(){
+  if(busy||!main.classList.contains('ready')) return;
+  busy=true;
+  mountsOn=!mountsOn;
+  const action=mountsOn?'Zoom in':'Zoom out';
+  describe($('zoom'),mountsOn,action,'M');
+  $('zoom').querySelector('span').textContent=action;
+  main.classList.remove('tracking');
+  main.classList.add('reframing');
+  const crop=frame(current,liveImage,false);
+  const fitted=layout(frame(current,liveImage,true));
+  const {x,y,w,h}=fitted.print;
+  const target=crop.print||{x:crop.left,y:crop.top,w:crop.w,h:crop.h};
+  const sx=target.w/w, sy=target.h/h;
+  // A single continuous camera move keeps the entire sheet registered
+  // against the crop. The same transform in reverse restores the detail.
+  const start='translate('+(target.x-x*sx)+'px,'+(target.y-y*sy)+'px) scale('+sx+','+sy+')';
+  if(!reduced.matches && liveImage.plane.animate){
+    zoomMotion=liveImage.plane.animate([{transform:start},{transform:'none'}],{
+      duration:780, direction:mountsOn?'normal':'reverse', fill:'both',
+      easing:'cubic-bezier(.65,0,.18,1)'
+    });
+    try{await zoomMotion.finished}catch{}
+    zoomMotion.cancel();
+    zoomMotion=null;
+  }
+  position();
+  main.classList.remove('reframing');
+  $('status').textContent=mountsOn?'Showing the full work in a frame':'Showing the original view';
+  busy=false;
+  warm();
+}
+$('zoom').onclick=toggleMounts;
+window.addEventListener('resize',()=>{
+  zoomMotion?.cancel();
+  position();
+});
 const photo=i=>'art/'+works[i].id+'.webp';
 function load(i,priority='high') {
   if(cache.has(i)) return cache.get(i);
   const img=i===0&&!main.classList.contains('ready')?liveImage:new Image();
+  if(!img.plane){
+    img.plane=document.createElement('span');
+    img.plane.append(img);
+  }
   img.draggable=false;
   img.alt=works[i].alt;
   img.fetchPriority=priority;
   const promise=new Promise((resolve,reject)=>{
-    const ok=()=>img.decode().catch(()=>{}).then(()=>resolve(works[i].mount?mountPortrait(img):img)).catch(reject);
+    const ok=()=>img.decode().catch(()=>{}).then(()=>resolve(img)).catch(reject);
     img.onload=ok;
     img.onerror=()=>reject(new Error('Image unavailable'));
     if(!img.getAttribute('src')) img.src=photo(i);
@@ -99,6 +125,7 @@ function warm(){
   load(after,'low').then(image=>{
     if(current!==at||busy||reduced.matches) return;
     if(project===undefined) project=createProjector(lens);
+    layout(frame(after,image));
     try{project?.prepare(liveImage,image)}catch{project=null}
   }).catch(()=>{});
   if(vw>600) load(before,'low').catch(()=>{});
@@ -109,23 +136,26 @@ function label() {
   $('total').textContent=number(works.length);
   $('index').style.setProperty('--fraction',(current+1)/works.length);
   $('name').textContent=w.title;
-  $('artist').textContent=w.artist;
+  const byline=w.subtitle||w.artist;
+  $('artist').textContent=byline;
   $('year').textContent=w.year;
-  $('byline').hidden=!w.source;
+  $('byline').hidden=!(w.subtitle||w.source);
   main.dataset.effect=w.effect;
   main.dataset.work=w.id;
-  $('caption').setAttribute('aria-label',[w.title,w.artist,w.year,'See full work and credits'].filter(Boolean).join(', '));
-  $('status').textContent=[w.title,w.artist,w.year,w.alt].filter(Boolean).join('. ');
+  $('caption').setAttribute('aria-label',[w.title,byline,w.year,'See full work and credits'].filter(Boolean).join(', '));
+  $('status').textContent=[w.title,byline,w.year,w.alt].filter(Boolean).join('. ');
   document.title=w.title+' — Through';
+}
+function clearMotion(image){
+  for(const key of ['z-index','transform','clip-path','opacity']) image.plane.style.removeProperty(key);
 }
 function finish(index,image) {
   current=index;liveImage=image;
-  liveImage.removeAttribute('style');
+  clearMotion(liveImage);
   position();
-  images.replaceChildren(liveImage);
+  images.replaceChildren(liveImage.plane);
   lens.hidden=true;
   label();
-  if(quiet&&!main.classList.contains('ready')) wake();
   main.classList.add('ready');
   main.classList.remove('moving');
   main.removeAttribute('aria-busy');
@@ -153,8 +183,8 @@ function darkroom(a,b,k){
     lens.hidden=false;
   }else{
     lens.hidden=true;
-    if(!a.image.parentElement) images.append(a.image);
-    if(!b.image.parentElement) images.append(b.image);
+    if(!a.image.plane.parentElement) images.append(a.image.plane);
+    if(!b.image.plane.parentElement) images.append(b.image.plane);
     layout(a);layout(b);
     drawLayers(a,b,k);
   }
@@ -176,19 +206,22 @@ async function travel(index,backward=false,fromIndex=false){
     return;
   }
   playChord(index);
-  next.removeAttribute('style');
+  clearMotion(next);
   if(reduced.matches||fromIndex){
     layout(frame(index,next));
-    next.style.opacity='0';
-    images.append(next);
-    await animate(reduced.matches?155:480,t=>{next.style.opacity=ease(0,1,t)});
+    next.plane.style.opacity='0';
+    images.append(next.plane);
+    await animate(reduced.matches?155:480,t=>{next.plane.style.opacity=ease(0,1,t)});
   }else{
     const src=backward?index:current, dst=backward?current:index;
     const first=backward?next:liveImage, second=backward?liveImage:next;
     if(project===undefined) project=createProjector(lens);
-    try{project?.prepare(first,second)}catch{project=null}
+    let a,b;
     await animate(passages[works[src].effect][3],t=>{
-      const a=frame(src,first), b=frame(dst,second);
+      if(!a||a.width!==vw||a.height!==vh){
+        a=layout(frame(src,first)); b=layout(frame(dst,second));
+        try{project?.prepare(first,second)}catch{project=null}
+      }
       darkroom(a,b,projection(a,b,backward?1-t:t));
     });
   }
@@ -213,8 +246,8 @@ function openPanel(full) {
     $('full').src=photo(current);
     $('full').alt=w.alt;
     detail.querySelector('h2').textContent=w.title;
-    detail.querySelector('p').textContent=[w.artist,w.year].filter(Boolean).join(' · ');
-    $('credit').textContent=w.note;
+    detail.querySelector('p').textContent=[w.subtitle||w.artist,w.year].filter(Boolean).join(' · ');
+    $('credit').textContent=w.note||'';
     if(w.source){
       const source=document.createElement('a');
       source.href=w.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -235,7 +268,7 @@ function openPanel(full) {
         const title=document.createElement('strong');
         const artist=document.createElement('small');
         title.textContent=work.title;
-        artist.textContent=work.artist||'Family portrait';
+        artist.textContent=work.subtitle||work.artist;
         text.append(title,artist);tile.append(box,text);
         tile.onclick=()=>{
           closePanel();
@@ -262,18 +295,12 @@ function describe(button,state,label,key) {
   button.setAttribute('aria-pressed',String(state));
   button.title=label+' ('+key+')';
 }
-function wake(){
-  clearTimeout(resting);
-  main.classList.add('wake');
-  resting=setTimeout(()=>main.classList.remove('wake'),1350);
-}
 function toggleQuiet(){
-  if(busy) return;
+  if(busy&&!zoomMotion) return;
   quiet=!quiet;
   main.classList.toggle('clean',quiet);
   document.querySelectorAll('.hud').forEach(el=>el.inert=quiet);
-  describe($('quiet'),quiet,quiet?'Show controls':'Hide controls','H');
-  wake();
+  describe($('quiet'),quiet,quiet?'Show titles and controls':'Hide titles and controls','H');
 }
 $('quiet').onclick=toggleQuiet;
 function fullscreen() {
@@ -296,11 +323,10 @@ $('screen').onclick=fullscreen;
 main.addEventListener('pointermove',event=>{
   if(event.pointerType==='touch') return;
   const {clientX:x,clientY:y}=event;
-  if(quiet) wake();
   if(!reduced.matches){
     $('pupil').setAttribute('transform','translate('+((x/vw-.12)*3)+' '+((y/vh-.12)*3)+')');
   }
-  if(event.target!==scene||busy||quiet) return;
+  if(event.target!==scene||busy||quiet||mountsOn||works[current].mount) return;
   main.classList.add('tracking');
   $('cursor').style.transform='translate3d('+x+'px,'+y+'px,0)';
 });
@@ -336,6 +362,7 @@ document.addEventListener('keydown',event=>{
   }else if(key===' '&&(event.target===document.body||event.target===scene)){
     event.preventDefault();move();
   }else if(key==='h'||(key==='escape'&&quiet)) toggleQuiet();
+  else if(key==='m') toggleMounts();
   else if(key==='f'&&!$('screen').hidden) fullscreen();
   else if(key==='i') openPanel(true);
   else if(key==='g') openPanel(false);

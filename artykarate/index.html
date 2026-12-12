@@ -9,23 +9,24 @@
   <link rel="icon" href="eye.svg" type="image/svg+xml">
   <link rel="preload" href="art/eye.webp" as="image" fetchpriority="high">
   <link rel="preload" href="type/garamond.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="gallery.css?v=2">
-  <script src="collection.js?v=2" defer></script>
-  <script src="lens.js?v=2" defer></script>
-  <script src="gallery.js?v=2" defer></script>
+  <link rel="stylesheet" href="gallery.css?v=4">
+  <script src="collection.js?v=4" defer></script>
+  <script src="lens.js?v=4" defer></script>
+  <script src="mount.js?v=4" defer></script>
+  <script src="gallery.js?v=4" defer></script>
 </head>
 <body>
   <main id="gallery" class="clean" aria-label="Through, an interactive art collection">
     <button id="scene" aria-label="Travel to the next artwork" aria-describedby="instructions">
-      <span id="images"><img src="art/eye.webp" id="first" alt="Two figures face each other beneath a tree." fetchpriority="high" draggable="false"></span>
+      <span id="images"><span><img src="art/eye.webp" id="first" alt="Two figures face each other beneath a tree." fetchpriority="high" draggable="false"></span></span>
       <canvas id="lens" hidden aria-hidden="true"></canvas>
       <span id="light" aria-hidden="true"></span>
       <span id="focus" aria-hidden="true"></span>
       <span id="cursor" aria-hidden="true"><i></i></span>
     </button>
-    <span class="reader" id="instructions">Click or tap to move through a detail. Use the left and right arrow keys to travel in either direction. Press H to show or hide the controls, I for the full work or G for the collection.</span>
+    <span class="reader" id="instructions">Click or tap to move through a detail. Use the left and right arrow keys to travel in either direction. Press H to show or hide the controls, I for the full work or G for the collection. Press M to zoom out to a framed view or zoom back in.</span>
     <div class="reader" role="status" id="status"></div>
-    <button class="eye icon" type="button" id="quiet" aria-label="Show controls" aria-pressed="true" title="Show controls (H)">
+    <button class="eye icon" type="button" id="quiet" aria-label="Show titles and controls" aria-pressed="true" title="Show titles and controls (H)">
       <svg viewBox="0 0 58 44" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
         <g class="rays" stroke-width="1.65">
           <path d="M29 2v6m-10-4 1.7 5.1M10 8l3.2 4.3M3.7 14l3 2.2M39 4l-1.7 5.1M48 8l-3.2 4.3m9.5 1.7-3 2.2"/>
@@ -40,6 +41,14 @@
       </svg>
     </button>
     <div class="utilities hud" inert>
+      <button id="zoom" type="button" aria-label="Zoom out" title="Zoom out (M)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.2" cy="10.2" r="7.25"/>
+          <path d="m15.45 15.45 5.35 5.35M7.1 10.2h6.2"/>
+          <path class="vertical" d="M10.2 7.1v6.2"/>
+        </svg>
+        <span>Zoom out</span>
+      </button>
       <button type="button" class="icon" aria-label="Play sound" title="Play sound (S)" aria-pressed="false" id="sound">
         <svg viewBox="0 0 28 28" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-width="1.7">
           <path d="M2 12v4"/><path d="M6 9v10"/><path d="M10 5v18"/><path d="M14 10v8"/><path d="M18 7v14"/><path d="M22 10v8"/><path d="M26 12v4"/>

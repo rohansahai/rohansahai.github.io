@@ -18,6 +18,14 @@ const works = [
     point: [.5266,.295], enter: [.5266,.295], effect: 'whirl', tone: 7
   },
   {
+    id: 'plum', title: 'Plum Garden, Kameido', artist: 'Utagawa Hiroshige', year: '1857',
+    note: 'Color woodblock print from One Hundred Famous Views of Edo. Cantor Arts Center, Stanford University. Image via Google Arts & Culture.',
+    source: 'https://commons.wikimedia.org/wiki/File:Ando_Hiroshige_-_Plum_Garden,_Kameido_-_Google_Art_Project.jpg',
+    alt: 'White blossoms hang from an old plum tree against a pink sky. Visitors pass behind a fence in the distant garden.',
+    wide: [.5,.474,1.075], tall: [.495,.504,1.052],
+    point: [.4686,.314], widePoint: [.89,.476], enter: [.485,.6], effect: 'blossom', tone: 9
+  },
+  {
     id: 'bosch', title: 'The Garden of Earthly Delights', artist: 'Hieronymus Bosch', year: '1490–1500',
     note: 'Oil on oak panels. Museo Nacional del Prado, Madrid. Image from the Bosch Research and Conservation Project via Wikimedia Commons.',
     source: 'https://commons.wikimedia.org/wiki/File:The_Garden_of_earthly_delights.jpg',
@@ -82,14 +90,6 @@ const works = [
     point: [.56,.364], enter: [.56,.364], effect: 'trunks', tone: 2
   },
   {
-    id: 'plum', title: 'Plum Garden, Kameido', artist: 'Utagawa Hiroshige', year: '1857',
-    note: 'Color woodblock print from One Hundred Famous Views of Edo. Cantor Arts Center, Stanford University. Image via Google Arts & Culture.',
-    source: 'https://commons.wikimedia.org/wiki/File:Ando_Hiroshige_-_Plum_Garden,_Kameido_-_Google_Art_Project.jpg',
-    alt: 'White blossoms hang from an old plum tree against a pink sky. Visitors pass behind a fence in the distant garden.',
-    wide: [.5,.474,1.075], tall: [.495,.504,1.052],
-    point: [.4686,.314], widePoint: [.89,.476], enter: [.485,.6], effect: 'blossom', tone: 9
-  },
-  {
     id: 'gosaku', title: 'Nakamura Utaemon III as Gosaku', artist: 'Shunkōsai Hokushū', year: '1830',
     note: 'The actor plays Ishikawa Goemon disguised as the farmer Gosaku. Color woodblock print. Princeton University Art Museum, The Anne van Biema Collection Fund, 2011-39.',
     source: 'https://artmuseum.princeton.edu/art/collections/objects/60651',
@@ -115,7 +115,7 @@ const works = [
   },
   {
     id: 'ralia', title: 'Ralia Ram', artist: '', year: '', mount: true,
-    note: 'Family portrait.',
+    subtitle: 'my great great great great grandfather',
     alt: 'Ralia Ram sits in profile beneath a floral arch between red curtains, wearing a white turban and robe.',
     point: [.4938,.3995], enter: [.4938,.3995], effect: 'iris', tone: 7
   }
