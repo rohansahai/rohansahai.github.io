@@ -24,9 +24,9 @@ main{position:fixed;isolation:isolate;user-select:none;-webkit-user-select:none}
 #scene:focus-visible{outline:none}
 main:not(.moving,.clean) #scene:focus-visible:after{content:'';position:absolute;inset:6px;border:1px solid var(--paper);box-shadow:0 0 2px #111}
 #scene *{pointer-events:none}
-#images{display:block;background:#11231d}
+#images{display:block;background:#eee7db}
 #images > span,#images img,#images canvas{position:absolute;display:block;max-width:none;inset:0;width:100%;height:100%;transform-origin:0 0}
-#images img{object-fit:cover;object-position:51% 67%}
+#images img{object-fit:cover;object-position:55% 50%}
 .mounted #images img{object-fit:fill}
 #light{
   background:linear-gradient(to top,rgba(5,6,6,.52),rgba(5,6,6,.16) 13%,transparent 30%),

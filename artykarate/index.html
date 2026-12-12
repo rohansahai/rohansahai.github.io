@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101310">
   <meta name="description" content="Move through fifteen works of art, one detail at a time.">
-  <title>Through</title>
+  <title>L’art de la conversation — Through</title>
   <link rel="icon" href="eye.svg" type="image/svg+xml">
-  <link rel="preload" href="art/eye.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="art/conversation.webp" as="image" fetchpriority="high">
   <link rel="preload" href="type/garamond.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="gallery.css?v=4">
-  <script src="collection.js?v=4" defer></script>
+  <link rel="stylesheet" href="gallery.css?v=5">
+  <script src="collection.js?v=5" defer></script>
   <script src="lens.js?v=4" defer></script>
   <script src="mount.js?v=4" defer></script>
   <script src="gallery.js?v=4" defer></script>
 </head>
 <body>
-  <main id="gallery" class="clean" aria-label="Through, an interactive art collection">
+  <main id="gallery" class="clean" data-work="conversation" aria-label="Through, an interactive art collection">
     <button id="scene" aria-label="Travel to the next artwork" aria-describedby="instructions">
-      <span id="images"><span><img src="art/eye.webp" id="first" alt="Two figures face each other beneath a tree." fetchpriority="high" draggable="false"></span></span>
+      <span id="images"><span><img src="art/conversation.webp" id="first" alt="An eye on a baluster looks toward a suspended curtain above two tiny figures in a cloud-filled landscape." fetchpriority="high" draggable="false"></span></span>
       <canvas id="lens" hidden aria-hidden="true"></canvas>
       <span id="light" aria-hidden="true"></span>
       <span id="focus" aria-hidden="true"></span>
@@ -63,8 +63,8 @@
     </div>
     <footer class="hud" inert>
       <button type="button" id="caption" aria-haspopup="dialog" aria-label="See the full work and credits" title="Full work and credits (I)">
-        <span id="name">Eye in Eye</span>
-        <span id="byline"><span id="artist">Edvard Munch</span><span id="year">1899–1900</span></span>
+        <span id="name">L’art de la conversation</span>
+        <span id="byline"><span id="artist">René Magritte</span><span id="year">1967</span></span>
       </button>
       <button type="button" id="index" aria-haspopup="dialog" aria-label="Browse the collection" title="Collection (G)">
         <span class="count" aria-hidden="true"><span id="position">01</span><span class="rule"></span><span id="total">15</span></span>
