@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rohan Sahai</title>
+  <meta
+    name="description"
+    content="Rohan Sahai lives in San Francisco and works on AI, music, homes, cities, and the rhythms of daily life."
+  >
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --card: rgba(255, 255, 255, 0.78);
+      --card-border: rgba(28, 25, 23, 0.10);
+      --text: #262220;
+      --muted: #6f6862;
+      --label: #8a817b;
+      --bubble: #221e1c;
+      --shadow: 0 10px 30px rgba(15, 10, 6, 0.06);
+      --radius-xl: 28px;
+      --radius-pill: 999px;
+      --content-width: 740px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .inline-link {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.14em;
+    }
+
+    .page {
+      width: min(calc(100% - 2rem), 920px);
+      margin: 0 auto;
+      padding: 78px 0 96px;
+    }
+
+    .prompt-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 42px;
+    }
+
+    .prompt-bubble {
+      max-width: 268px;
+      padding: 18px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--bubble);
+      color: #faf8f6;
+      font-size: 14px;
+      line-height: 1.45;
+      box-shadow: 0 10px 25px rgba(34, 30, 28, 0.12);
+    }
+
+    .ai-row {
+      display: flex;
+      justify-content: flex-start;
+      width: min(100%, var(--content-width));
+      margin: 0 auto 20px;
+      overflow: hidden;
+    }
+
+    .stage-ai-row {
+      animation: stageRowOut 320ms ease forwards;
+      animation-delay: 1720ms;
+    }
+
+    .ai-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 82px;
+      padding: 16px 20px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 8px 20px rgba(15, 10, 6, 0.05);
+    }
+
+    .thinking-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(38, 34, 32, 0.75);
+      animation: thinkingPulse 1.1s infinite ease-in-out;
+    }
+
+    .thinking-dot:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .thinking-dot:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+
+    .card {
+      width: min(100%, var(--content-width));
+      margin: 0 auto;
+      padding: 34px 32px 28px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .stage {
+      opacity: 0;
+      animation-duration: 640ms;
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
+      animation-fill-mode: forwards;
+    }
+
+    .stage-prompt {
+      animation-name: stageBubbleIn;
+      animation-delay: 120ms;
+    }
+
+    .stage-ai {
+      animation-name: stageBubbleIn, stageBubbleOut;
+      animation-duration: 640ms, 320ms;
+      animation-delay: 980ms, 1720ms;
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1), ease;
+      animation-fill-mode: forwards, forwards;
+    }
+
+    .stage-card {
+      animation-name: stageCardIn;
+      animation-delay: 1820ms;
+      transform-origin: top right;
+    }
+
+    .intro {
+      margin: 0 0 34px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .portrait {
+      display: flex;
+      justify-content: center;
+      margin: 0 0 34px;
+    }
+
+    .portrait img {
+      display: block;
+      width: 100%;
+      max-width: 215px;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: 0 8px 22px rgba(22, 17, 12, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(34px, 4.5vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+    }
+
+    .lede {
+      margin: 0 0 42px;
+      max-width: 33rem;
+      font-size: clamp(18px, 2.4vw, 20px);
+      line-height: 1.8;
+      color: #514a45;
+    }
+
+    section + section {
+      margin-top: 36px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--label);
+    }
+
+    p {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.9;
+      color: #534c46;
+    }
+
+    ul {
+      list-style: none;
+      margin: 14px 0 0;
+      padding: 0;
+    }
+
+    li {
+      font-size: 17px;
+      line-height: 1.9;
+      color: #534c46;
+    }
+
+    li + li {
+      margin-top: 2px;
+    }
+
+    @keyframes stageBubbleIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes stageCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.985);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes stageBubbleOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+    }
+
+    @keyframes stageRowOut {
+      from {
+        margin-bottom: 20px;
+        max-height: 80px;
+      }
+
+      to {
+        margin-bottom: 0;
+        max-height: 0;
+      }
+    }
+
+    @keyframes thinkingPulse {
+      0%,
+      80%,
+      100% {
+        opacity: 0.28;
+        transform: translateY(0);
+      }
+
+      40% {
+        opacity: 1;
+        transform: translateY(-1px);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(calc(100% - 1rem), 920px);
+        padding: 24px 0 40px;
+      }
+
+      .prompt-row {
+        justify-content: flex-end;
+        margin-bottom: 14px;
+      }
+
+      .prompt-bubble {
+        max-width: min(100%, 320px);
+        padding: 18px 20px;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .ai-row {
+        margin-bottom: 14px;
+      }
+
+      .ai-bubble {
+        min-width: 76px;
+        padding: 14px 18px;
+      }
+
+      .card {
+        padding: 28px 22px 28px;
+        border-radius: 24px;
+      }
+
+      .intro {
+        margin-bottom: 20px;
+        font-size: 14px;
+      }
+
+      .portrait {
+        margin-bottom: 26px;
+      }
+
+      .portrait img {
+        max-width: 260px;
+        border-radius: 18px;
+      }
+
+      h1 {
+        margin-bottom: 14px;
+        font-size: 42px;
+      }
+
+      h2 {
+        margin-bottom: 12px;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+      }
+
+      .lede {
+        margin-bottom: 0;
+        font-size: 20px;
+        line-height: 1.78;
+      }
+
+      p,
+      li {
+        font-size: 18px;
+        line-height: 1.82;
+      }
+
+      section + section {
+        margin-top: 32px;
+      }
+
+      ul {
+        margin-top: 12px;
+      }
+
+      li + li {
+        margin-top: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .stage {
+        opacity: 1;
+        animation: none;
+      }
+
+      .stage-ai-row {
+        animation: none;
+      }
+
+      .thinking-dot {
+        animation: none;
+        opacity: 0.72;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="prompt-row">
+      <div class="prompt-bubble stage stage-prompt">Chat, make me a personal website.</div>
+    </div>
+
+    <div class="ai-row stage-ai-row">
+      <div class="ai-bubble stage stage-ai" aria-label="AI is thinking" role="status">
+        <span class="thinking-dot"></span>
+        <span class="thinking-dot"></span>
+        <span class="thinking-dot"></span>
+      </div>
+    </div>
+
+    <article class="card stage stage-card">
+      <p class="intro">Here&rsquo;s a first pass based on what I know about you:</p>
+      <div class="portrait">
+        <img src="/randz.png" alt="Painterly image of an adult and child walking together outdoors">
+      </div>
+
+      <section>
+        <h1>Rohan Sahai</h1>
+        <p class="lede">
+          I live in San Francisco. I <a class="inline-link" href="https://chatgpt.com" target="_blank" rel="noreferrer">work on AI</a>,
+          <a class="inline-link" href="https://open.spotify.com/artist/5102NpxNold966hzJjlvFF" target="_blank" rel="noreferrer">make music</a>,
+          and spend a lot of time thinking about community, creativity, and happiness max&rsquo;ing.
+        </p>
+      </section>
+
+      <section>
+        <h2>Happy to chat about</h2>
+        <ul>
+          <li>the paint tube</li>
+          <li>multimodal</li>
+          <li>how to make chatgpt better</li>
+          <li>SF politics</li>
+          <li>brazilian music</li>
+          <li>the ny knicks</li>
+        </ul>
+      </section>
+    </article>
+
+  </main>
+  <script data-goatcounter="https://rohansahai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
