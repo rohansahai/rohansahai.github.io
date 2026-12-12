@@ -18,6 +18,22 @@ const works = [
     point: [.5266,.295], enter: [.5266,.295], effect: 'whirl', tone: 7
   },
   {
+    id: 'bosch', title: 'The Garden of Earthly Delights', artist: 'Hieronymus Bosch', year: '1490–1500',
+    note: 'Oil on oak panels. Museo Nacional del Prado, Madrid. Image from the Bosch Research and Conservation Project via Wikimedia Commons.',
+    source: 'https://commons.wikimedia.org/wiki/File:The_Garden_of_earthly_delights.jpg',
+    alt: 'A triptych unfolds from Eden through a green garden of huge fruits and fantastical creatures to a dark, burning landscape. A couple sits in a transparent sphere by the water.',
+    wide: [.50,.50,1.043], tall: [.397,.50,1.045],
+    point: [.306,.6848], enter: [.502,.443], effect: 'glass', tone: 2
+  },
+  {
+    id: 'goya', title: 'El pelele', artist: 'Francisco de Goya', year: '1791–1792',
+    note: 'The Straw Manikin. Oil on canvas. Tapestry cartoon for the royal residence at El Escorial. Museo Nacional del Prado, Madrid.',
+    source: 'https://fundaciongoyaenaragon.es/eng/obra/el-pelele/83',
+    alt: 'Four women hold a blanket and toss a straw figure into the air. Its painted face tilts back against a pale blue sky.',
+    wide: [.50,.407,1.004], tall: [.475,.493,1.005],
+    point: [.2778,.3062], enter: [.285,.299], effect: 'iris', tone: 9
+  },
+  {
     id: 'avignon', title: 'Les Demoiselles d’Avignon', artist: 'Pablo Picasso', year: '1907',
     note: 'Oil on canvas. The Museum of Modern Art, New York. Acquired through the Lillie P. Bliss Bequest.',
     source: 'https://www.moma.org/collection/works/79766',
@@ -66,6 +82,22 @@ const works = [
     point: [.56,.364], enter: [.56,.364], effect: 'trunks', tone: 2
   },
   {
+    id: 'plum', title: 'Plum Garden, Kameido', artist: 'Utagawa Hiroshige', year: '1857',
+    note: 'Color woodblock print from One Hundred Famous Views of Edo. Cantor Arts Center, Stanford University. Image via Google Arts & Culture.',
+    source: 'https://commons.wikimedia.org/wiki/File:Ando_Hiroshige_-_Plum_Garden,_Kameido_-_Google_Art_Project.jpg',
+    alt: 'White blossoms hang from an old plum tree against a pink sky. Visitors pass behind a fence in the distant garden.',
+    wide: [.5,.474,1.075], tall: [.495,.504,1.052],
+    point: [.4686,.314], widePoint: [.89,.476], enter: [.485,.6], effect: 'blossom', tone: 9
+  },
+  {
+    id: 'gosaku', title: 'Nakamura Utaemon III as Gosaku', artist: 'Shunkōsai Hokushū', year: '1830',
+    note: 'The actor plays Ishikawa Goemon disguised as the farmer Gosaku. Color woodblock print. Princeton University Art Museum, The Anne van Biema Collection Fund, 2011-39.',
+    source: 'https://artmuseum.princeton.edu/art/collections/objects/60651',
+    alt: 'A kabuki actor clasps his hands in front of a patterned gauze curtain. He wears a pale blue head wrap and deep blue robes.',
+    wide: [.5,.353,1.004], tall: [.463,.5,1.005],
+    point: [.4314,.271], enter: [.434,.302], effect: 'iris', tone: 5
+  },
+  {
     id: 'conversation', title: 'L’art de la conversation', artist: 'René Magritte', year: '1967',
     note: 'Ink and gouache on paper. Image via Galerie Retelet.',
     source: 'https://galerie-retelet.com/exhibitions/6-rene-magritte-solo-exhibition/',
@@ -80,5 +112,11 @@ const works = [
     alt: 'A single eye stares out of a meal on a round white plate. A glass, bottle, fork and knife surround it.',
     wide: [.5,.715,1.01], tall: [.503,.518,1.01],
     point: [.37,.74], enter: [.37,.74], effect: 'sphere', tone: 10
+  },
+  {
+    id: 'ralia', title: 'Ralia Ram', artist: '', year: '', mount: true,
+    note: 'Family portrait.',
+    alt: 'Ralia Ram sits in profile beneath a floral arch between red curtains, wearing a white turban and robe.',
+    point: [.4938,.3995], enter: [.4938,.3995], effect: 'iris', tone: 7
   }
 ];

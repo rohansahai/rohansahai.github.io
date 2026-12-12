@@ -9,12 +9,14 @@ function ease(a,b,x) {
 const passages = {
   // shader, initial width factor, magnification of far painting, duration
   iris:   [0, .0063, 3.85, 2180],
-  whirl:  [1, .0100, 1.45, 2310],
+  whirl:  [1, .0100, 2.16, 2310],
   sphere: [2, .0105, 2.45, 1990],
   window: [3, .0140, 1.70, 2290],
   dots:   [4, .0120, 1.25, 2100],
   trunks: [5, .0140, 1.40, 2200],
   light:  [6, .0210, 1.15, 1910],
+  glass:  [7, .0285, 3.50, 2450],
+  blossom:[8, .0110, 2.20, 2200],
 };
 
 function projection(a,b,t) {
@@ -31,7 +33,11 @@ function projection(a,b,t) {
   // Limit this movement so even very tall windows stay on the canvas.
   const cx = clamp(mix(w/2,u,arrival), b.left+w*.5/farZoom,b.left+b.w-w*.5/farZoom);
   const cy = clamp(mix(h/2,v,arrival), b.top+h*.5/farZoom,b.top+b.h-h*.5/farZoom);
-  const radius = diag*scale*zoom*ease(.18,.43,t)*(1+2.8*ease(.41,.74,t));
+  // The glass in Bosch is a physical circle in the painting. Track its
+  // painted rim as the camera advances, including on a tall screen.
+  const radius = kind===7
+    ? a.w*scale*zoom*ease(.12,.36,t)
+    : diag*scale*zoom*ease(.18,.43,t)*(1+2.8*ease(.41,.74,t));
   const turn = kind===1 ? ease(.095,.75,t) : 0;
   return {
     kind,px,py,radius,zoom,farZoom,cx,cy,
@@ -91,6 +97,7 @@ const fragment = `
     float feather=.33;
     float glow=0.;
     float twist=0.;
+    float refraction=1.;
     float cell=0.;
     if(mode==0){
       // A dark, soft-edged iris contracts around the next painting.
@@ -122,11 +129,24 @@ const fragment = `
       d=abs(q.x+.005*sin(q.y*9.+q.x*43.))+.09*abs(q.y);
       d*=.65+noise(vec2(q.x*33.,q.y*1.6))*.75;
       feather=.32;
+    } else if(mode==8){
+      float petal=atan(q.y,q.x+.000001);
+      d/=1.+.16*cos(5.*petal+.36)+.025*cos(10.*petal);
+      feather=.16+.25*smoothstep(.04,.55,r);
+      glow=.07*exp(-abs(d-r)/(.08*r+.0001));
+    } else if(mode==7){
+      float edge=clamp(d/r,0.,1.);
+      float lens=motion*(1.-smoothstep(.33,.76,r));
+      refraction=1.-.19*lens*(1.-edge*edge);
+      feather=.065+.32*smoothstep(.13,.5,r);
+      float reflection=.52-.33*dot(q/max(.0001,d),vec2(.707,.707));
+      glow=reflection*.38*lens*exp(-abs(d-r)/(.035*r+.0001));
     } else {
       feather=.53;
       glow=.4*exp(-abs(d-r)/(.46*r+.0001));
     }
-    float factor=(1.-smoothstep(r*(1.-feather),r*(1.+feather),d))*smoothstep(.2,.39,time);
+    float reveal=mode==7 ? smoothstep(.12,.365,time) : smoothstep(.2,.39,time);
+    float factor=(1.-smoothstep(r*(1.-feather),r*(1.+feather),d))*reveal;
     factor=mix(factor,1.,smoothstep(.655,.726,time));
     vec3 a=vec3(0.), b=vec3(0.);
     if(factor<1.){
@@ -135,7 +155,8 @@ const fragment = `
       a*=1.-motion*(.15+.21*factor);
     }
     if(factor>0.){
-      vec2 offset=rotate(p-size*.5,-rotation.y-twist*.42)*back.zw;
+      vec2 origin=mode==7 ? mix(center,size*.5,smoothstep(.32,.52,time)) : size*.5;
+      vec2 offset=rotate(p-origin,-rotation.y-twist*.42)*back.zw*refraction;
       b=sampleArt(farArt,back.xy,offset,motion*.057);
     }
     vec3 color=mix(a,b,factor);
@@ -175,7 +196,7 @@ function createProjector(canvas) {
     const textures=new Map();
     function upload(image){
       if(textures.has(image)) return textures.get(image);
-      if(Math.max(image.naturalWidth,image.naturalHeight)>limit) throw new Error('Texture too large');
+      if(Math.max(image.naturalWidth||image.width,image.naturalHeight||image.height)>limit) throw new Error('Texture too large');
       const tex=gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D,tex);
       for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);

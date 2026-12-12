@@ -9,15 +9,55 @@ let current=0, busy=false, project, quiet=main.classList.contains('clean'), rest
 let liveImage=$('first');
 let vw=main.clientWidth, vh=main.clientHeight;
 
+// Keep the whole sheet, including its painted arch, on a warm paper mat.
+// Both the idle view and the moving camera use the same surface.
+function mountPortrait(photo) {
+  const paper=document.createElement('canvas');
+  const w=photo.naturalWidth, h=photo.naturalHeight;
+  paper.width=2*Math.round(h*1.85)+w%2;
+  paper.height=2*Math.round(w*1.2)+h%2;
+  paper.setAttribute('role','img');
+  paper.setAttribute('aria-label',photo.alt);
+  const c=paper.getContext('2d',{alpha:false});
+  const mat=document.createElement('canvas');
+  mat.width=mat.height=192;
+  const m=mat.getContext('2d');
+  const grain=m.createImageData(192,192);
+  for(let i=0;i<grain.data.length;i+=4){
+    const n=9*(Math.random()+Math.random()-1);
+    grain.data.set([221+n,205+n,183+n,255],i);
+  }
+  m.putImageData(grain,0,0);
+  c.fillStyle=c.createPattern(mat,'repeat');
+  c.fillRect(0,0,paper.width,paper.height);
+  c.shadowColor='rgba(60,32,15,.22)';
+  c.shadowBlur=32; c.shadowOffsetY=8;
+  c.drawImage(photo,(paper.width-w)/2,(paper.height-h)/2);
+  paper.sheet={w,h};
+  return paper;
+}
 function frame(index,image) {
-  const work=works[index];
+  const item=works[index];
+  const useWidePoint=item.widePoint && vw>=vh;
+  const work=useWidePoint?{...item,point:item.widePoint}:item;
+  if(work.mount){
+    const sheet=image.sheet;
+    const scale=Math.max(vw/image.width,vh/image.height,Math.min(vw/sheet.w,vh/sheet.h));
+    const w=image.width*scale,h=image.height*scale;
+    const onPaper=([u,v])=>[.5+(u-.5)*sheet.w/image.width,.5+(v-.5)*sheet.h/image.height];
+    const point=onPaper(work.point);
+    const at=([u,v])=>[vw/2+(u-.5)*w,vh/2+(v-.5)*h];
+    return {work:{...work,point},image,width:vw,height:vh,w,h,left:(vw-w)/2,top:(vh-h)/2,
+      focus:at(point),entry:at(onPaper(work.enter))};
+  }
   const weight=ease(.71,1.39,vw/vh);
   const [x,y,z]=work.wide.map((v,i)=>mix(work.tall[i],v,weight));
   const ratio=image.naturalWidth/image.naturalHeight;
   const w=Math.max(vw,vh*ratio)*z, h=w/ratio;
   // Keep the passage in reach even in a split view or on an ultrawide display.
   const [fx,fy]=work.point;
-  const left=clamp(clamp(vw/2-x*w,vw*.12-fx*w,vw*.88-fx*w),vw-w,0);
+  const margin=useWidePoint ? .075 : .12;
+  const left=clamp(clamp(vw/2-x*w,vw*margin-fx*w,vw*(1-margin)-fx*w),vw-w,0);
   const top=clamp(clamp(vh/2-y*h,vh*.19-fy*h,vh*.78-fy*h),vh-h,0);
   const at=([u,v])=>[left+w*u,top+h*v];
   return {work,image,width:vw,height:vh,w,h,left,top,focus:at(work.point),entry:at(work.enter)};
@@ -27,7 +67,7 @@ function layout(f) {
 }
 function position(){
   vw=main.clientWidth; vh=main.clientHeight;
-  if (!liveImage.naturalWidth) return;
+  if (!liveImage.naturalWidth&&!liveImage.sheet) return;
   const f=frame(current,liveImage);
   layout(f);
   $('focus').style.left=f.focus[0]+'px';
@@ -42,7 +82,7 @@ function load(i,priority='high') {
   img.alt=works[i].alt;
   img.fetchPriority=priority;
   const promise=new Promise((resolve,reject)=>{
-    const ok=()=>img.decode().catch(()=>{}).then(()=>resolve(img));
+    const ok=()=>img.decode().catch(()=>{}).then(()=>resolve(works[i].mount?mountPortrait(img):img)).catch(reject);
     img.onload=ok;
     img.onerror=()=>reject(new Error('Image unavailable'));
     if(!img.getAttribute('src')) img.src=photo(i);
@@ -136,6 +176,7 @@ async function travel(index,backward=false,fromIndex=false){
     return;
   }
   playChord(index);
+  next.removeAttribute('style');
   if(reduced.matches||fromIndex){
     layout(frame(index,next));
     next.style.opacity='0';
@@ -194,7 +235,7 @@ function openPanel(full) {
         const title=document.createElement('strong');
         const artist=document.createElement('small');
         title.textContent=work.title;
-        artist.textContent=work.artist;
+        artist.textContent=work.artist||'Family portrait';
         text.append(title,artist);tile.append(box,text);
         tile.onclick=()=>{
           closePanel();
